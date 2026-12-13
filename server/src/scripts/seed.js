@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDb, disconnectDb } from '../config/db.js';
@@ -51,6 +52,7 @@ function buildSyntheticDemoCsv() {
 
 export async function seedDemoWorkspace({ reset = false } = {}) {
   const demoEmail = 'admin@cloudledger.demo';
+  await Promise.all(Object.values(mongoose.models).map((model) => model.createIndexes()));
   const existingAdmin = await User.findOne({ email: demoEmail });
 
   if (existingAdmin && !reset) {

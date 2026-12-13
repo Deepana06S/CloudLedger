@@ -14,8 +14,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().optional().default(''),
   JWT_SECRET: z
     .string()
-    .min(16, 'JWT_SECRET must be at least 16 characters')
-    .default('dev-only-insecure-secret-change-in-production'),
+    .min(16, 'JWT_SECRET must be configured in server/.env (at least 16 characters)'),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   COOKIE_SECURE: z
     .enum(['true', 'false'])
@@ -37,9 +36,15 @@ if (!parsed.success) {
 
 const data = parsed.data;
 
-if (data.NODE_ENV === 'production' && !data.MONGODB_URI) {
-  console.error('MONGODB_URI is required in production');
-  process.exit(1);
+if (data.NODE_ENV === 'production') {
+  if (!data.MONGODB_URI) {
+    console.error('MONGODB_URI is required in production');
+    process.exit(1);
+  }
+  if (data.JWT_SECRET.startsWith('replace-with-')) {
+    console.error('JWT_SECRET must be replaced with a real secret in production');
+    process.exit(1);
+  }
 }
 
 export const env = {
