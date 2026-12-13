@@ -10,7 +10,11 @@ import { httpLogger } from './config/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { originCheck } from './middleware/originCheck.js';
+import alertRoutes from './routes/alerts.js';
 import authRoutes from './routes/auth.js';
+import budgetRoutes from './routes/budgets.js';
+import costRoutes from './routes/costs.js';
+import dashboardRoutes from './routes/dashboard.js';
 import healthRoutes from './routes/health.js';
 import importRoutes from './routes/imports.js';
 import workspaceRoutes from './routes/workspace.js';
@@ -42,6 +46,10 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/workspace', workspaceRoutes);
   app.use('/api/imports', importRoutes);
+  app.use('/api/costs', costRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/budgets', budgetRoutes);
+  app.use('/api/alerts', alertRoutes);
 
   if (env.NODE_ENV === 'production') {
     const clientDistDir = path.resolve(__dirname, '../../client/dist');
