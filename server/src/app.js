@@ -10,7 +10,9 @@ import { httpLogger } from './config/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { originCheck } from './middleware/originCheck.js';
+import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
+import workspaceRoutes from './routes/workspace.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,6 +38,8 @@ export function createApp() {
   app.use(originCheck);
 
   app.use('/api/health', healthRoutes);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/workspace', workspaceRoutes);
 
   if (env.NODE_ENV === 'production') {
     const clientDistDir = path.resolve(__dirname, '../../client/dist');
