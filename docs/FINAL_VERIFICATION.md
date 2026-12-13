@@ -1,123 +1,133 @@
 # CloudLedger – Final Verification Report
 
 ## 1. Overall Project Status
-- **Application Codebase & Automated QA:** **PASS** (All 42 backend tests, 7 frontend tests, ESLint, Vite production build, sample CSV generation, and live Vite-proxy + Express + seeded `mongodb-memory-server` HTTP end-to-end verification passed).
-- **Live MongoDB Atlas Persistence:** **BLOCKED** (`server/.env` contains template placeholders until the author configures their personal MongoDB Atlas `MONGODB_URI` and `JWT_SECRET`).
-- **Interactive Chrome Visual Walkthrough:** **BLOCKED** (`chrome_devtools` MCP server tools were unavailable in this environment; verified full-stack runtime over HTTP through the Vite proxy at `http://localhost:5173` instead).
+- **Application Codebase, Automated Tests, Lint & Build:** **PASS**
+- **In-Memory Database & HTTP End-to-End Verification:** **PASS** (verified against `mongodb-memory-server` 7.0.14)
+- **Live MongoDB Atlas Persistence & Seeding:** **BLOCKED** (`server/.env` exists with template placeholders until you configure your Atlas `MONGODB_URI` and `JWT_SECRET`)
+- **Interactive Chrome Visual Walkthrough:** **BLOCKED** (`chrome_devtools` MCP browser tools were unavailable in this environment; full-stack HTTP proxy E2E verification passed on `http://localhost:5173` -> `http://localhost:5000`)
 
 ---
 
 ## 2. Implemented Features
-- **Auth & RBAC:** Registration (creates workspace + `admin`), login (identical invalid-credential error), logout, `/api/auth/me`, profile updates, HS256 HTTP-only cookie (`cl_token`), `requireRole` (`admin`, `analyst`, `viewer`), strict `req.user.workspaceId` multi-tenant isolation.
-- **CSV Import Pipeline:** Preview (`POST /api/imports/preview`, zero DB write, delimiter detection, generic + AWS CUR mapping suggestion), streaming commit (`POST /api/imports`, 1,000-row `bulkWrite` `$setOnInsert` upserts, SHA-256 `dedupeHash` with per-file `occurrenceIndex`, 100-item `rejectedSample` cap), history (`GET /api/imports`), details (`GET /api/imports/:id`), admin deletion (`DELETE /api/imports/:id`) with automatic budget re-evaluation.
-- **Pure FinOps Domain Layer:** `money.js` (BigInt/string minor units, no `parseFloat`), `dateRanges.js` (UTC midnight normalization), `dedupe.js`, `csvMapping.js`, `budgetEval.js`, `forecast.js` (MTD linear run-rate estimate), `anomaly.js` (trailing statistical z-score).
-- **Dashboard, Analytics, Budgets & Alerts:** Real MongoDB aggregations, KPIs, MoM comparison, allow-listed `groupBy` (`provider`, `service`, `team`, `project`, `environment`), cost ledger filtering/sorting, monthly budgets across 6 scopes, threshold/forecast/anomaly alerts with `dedupeKey`, acknowledge/resolve workflow.
+- **Authentication & RBAC:** Registration (creates workspace + `admin`), login (identical invalid-credential error), logout, `/api/auth/me`, profile updates, HS256 HTTP-only cookie (`cl_token`), `requireRole` (`admin`, `analyst`, `viewer`), strict `req.user.workspaceId` multi-tenant isolation.
+- **Pure FinOps Domain Layer (`server/src/domain/`):** `money.js` (BigInt/string minor units, no `parseFloat`), `dateRanges.js` (UTC midnight normalization), `dedupe.js`, `csvMapping.js`, `budgetEval.js`, `forecast.js`, `anomaly.js`.
+- **CSV Import Pipeline:** Streaming preview (`POST /api/imports/preview`, zero DB write, delimiter detection, generic + AWS CUR auto-mapping), streaming commit (`POST /api/imports`, 1,000-row `bulkWrite` `$setOnInsert` upserts, SHA-256 `dedupeHash` + per-file `occurrenceIndex`, 100-item `rejectedSample` cap), history (`GET /api/imports`), details (`GET /api/imports/:id`), admin deletion (`DELETE /api/imports/:id`) with budget re-evaluation.
+- **Dashboard, Analytics, Budgets & Alerts:** Real MongoDB aggregations, KPIs, MoM delta, allow-listed `groupBy` breakdowns, cost ledger filtering/sorting/pagination, monthly budgets across 6 scopes, threshold/forecast/anomaly alerts with `dedupeKey`, acknowledge/resolve workflow.
 - **Frontend (16 Pages):** Login, Register, Dashboard, Cost Analytics, Cost Records, CSV Import Wizard, Import History, Import Details, Budgets, Create Budget, Edit Budget, Alerts, Workspace Settings, Team/Member Management, Profile Settings, and 404 Not Found.
 
 ---
 
-## 3. Live Browser Verification
-- **Interactive Chrome DevTools UI rendering:** **BLOCKED** (the `browser` subagent reported `chrome_devtools` MCP server / browser tools were unavailable in this environment).
-- **Live Full-Stack Runtime via Vite Dev Proxy (`http://localhost:5173` -> `http://localhost:5000` backed by seeded `mongodb-memory-server` 7.0.14):** **PASS**
-  - Verified Vite HTML shell at `GET /` (`200`).
-  - Verified `GET /api/health` (`200`, `database: "connected"`).
-  - Verified admin login (`cl_token` cookie), `GET /api/dashboard` (`totalSpendMinor: 585770`), `GET /api/costs/analytics?groupBy=team`, `GET /api/costs`.
-  - Verified `POST /api/imports/preview` + `POST /api/imports` on `sample-data/generic-cloud-billing.csv` (`5` inserted) and idempotent re-import (`0` inserted, `5` duplicates skipped).
-  - Verified budget create -> patch -> delete, alert acknowledge -> resolve, and `viewer` role RBAC (`403` on `/api/workspace/members`).
+## 3. Database Connection Status
+- **MongoDB Connection Implementation (`server/src/config/db.js`, `server/src/config/env.js`):** **PASS** (validates `mongodb://` / `mongodb+srv://`, rejects template placeholders cleanly, builds model indexes, handles startup failures without exposing credentials).
+- **MongoDB Atlas Live Connectivity:** **BLOCKED** (`server/.env` currently holds template placeholders `<username>:<password>@<cluster>` and `replace-with-...`).
 
 ---
 
-## 4. Backend Verification
-- **Status:** **PASS** (with `mongodb-memory-server` 7.0.14)
-- **Unit Tests (26/26 passed):** `money.test.js` (5), `csvMapping.test.js` (4), `dedupe.test.js` (4), `dateRanges.test.js` (4), `budgetEval.test.js` (3), `forecast.test.js` (3), `anomaly.test.js` (3).
-- **Integration Tests (16/16 passed):** `health.test.js` (3), `authWorkspace.test.js` (5), `imports.test.js` (4), `analyticsBudgetsAlerts.test.js` (3), `seed.test.js` (1).
-- **Startup Guard Verification:** Verified `node server/src/index.js` exits `1` cleanly when `server/.env` contains template placeholders without exposing secrets.
+## 4. Seed Verification
+- **Seed Script (`server/src/scripts/seed.js`) in `mongodb-memory-server`:** **PASS** (`tests/integration/seed.test.js` verified creation of `Acme FinOps (Synthetic Demo)` workspace, `admin@cloudledger.demo` / `analyst@cloudledger.demo` / `viewer@cloudledger.demo` with password `DemoPassword123!`, 3 budgets, synthetic multi-month billing records + credits + spike, threshold/forecast/anomaly alerts, and repeat-run idempotency).
+- **Persistent Atlas `npm run seed`:** **BLOCKED** (requires real `MONGODB_URI` in `server/.env`).
 
 ---
 
-## 5. Frontend Verification
-- **Status:** **PASS** (Vitest + React Testing Library + Vite production build)
-- **Automated Tests (7/7 passed):** `useApi.test.jsx` (2), `AuthFlows.test.jsx` (3), `ImportAndBudget.test.jsx` (2).
-- **Production Bundle:** `vite build` succeeded (`client/dist/index.html`, CSS, JS bundle).
+## 5. Backend Tests
+- **Status:** **PASS** (`npm --prefix server test` — `13` test files, `49` tests passed, exit code `0`, using `mongodb-memory-server` 7.0.14)
+  - Unit (`26` tests): `money.test.js` (5), `csvMapping.test.js` (4), `dedupe.test.js` (4), `dateRanges.test.js` (4), `budgetEval.test.js` (3), `forecast.test.js` (3), `anomaly.test.js` (3).
+  - Integration (`23` tests): `health.test.js` (3), `authWorkspace.test.js` (5), `imports.test.js` (4), `sampleCsvSuite.test.js` (7), `analyticsBudgetsAlerts.test.js` (3), `seed.test.js` (1).
 
 ---
 
-## 6. Database Verification
-- **Mongoose Models & Indexes (verified in `mongodb-memory-server` 7.0.14):** **PASS** (`User`, `Workspace`, `ImportJob`, `CostRecord`, `Budget`, `Alert`, including all unique compound and query indexes and `seedDemoWorkspace()` idempotency).
-- **MongoDB Atlas Live Connection:** **BLOCKED** (requires author's `MONGODB_URI` in `server/.env`).
+## 6. Frontend Tests
+- **Status:** **PASS** (`npm --prefix client test` — `3` test files, `7` tests passed, exit code `0`, Vitest + React Testing Library)
+  - `useApi.test.jsx` (2): loading, error, refetch, `AbortController` abort on unmount.
+  - `AuthFlows.test.jsx` (3): protected route redirect, login validation/submit, registration validation/submit.
+  - `ImportAndBudget.test.jsx` (2): CSV preview workflow, budget form validation & minor-unit conversion.
 
 ---
 
-## 7. Security Audit
+## 7. Live Browser Testing
+- **Interactive Chrome DevTools UI Walkthrough (desktop/tablet/mobile layout & visual inspection):** **BLOCKED** (`chrome_devtools` MCP browser tools were not available in this environment).
+- **Live Full-Stack Runtime via Vite Dev Proxy (`http://localhost:5173` -> `http://localhost:5000` backed by seeded `mongodb-memory-server`):** **PASS** (verified Vite HTML at `/`, `/api/health`, admin login cookie, `/api/dashboard`, `/api/costs/analytics`, `/api/costs`, CSV preview/commit/re-import, budget create/patch/delete, alert acknowledge/resolve, and viewer `403` RBAC).
+
+---
+
+## 8. CSV Import Testing
+- **Status:** **PASS** (`imports.test.js` + `sampleCsvSuite.test.js` verified all 7 datasets in `sample-data/`):
+  - `generic-cloud-billing.csv`: 5 inserted, tags preserved, 0 inserted / 5 skipped on re-import.
+  - `aws-cur-style.csv`: AWS CUR header auto-suggestion (`lineItem/*`, `resourceTags/user:*`), 4 inserted.
+  - `missing-values.csv`: 1 inserted, 3 rejected (`Missing date`, `Missing service`, `Missing cost`).
+  - `duplicate-rows.csv`: 3 inserted (legitimately repeated rows survive via `occurrenceIndex`), 0 inserted / 3 skipped on re-import.
+  - `invalid-dates-and-costs.csv`: 1 inserted, 3 rejected (`Invalid date`, `European decimal comma`).
+  - `negative-credits.csv`: 3 inserted (`-3550` and `-1425` minor units; exact total `13025`).
+  - `multi-team-projects.csv`: 12 inserted across `2026-11` and `2026-12`; aggregated across all 5 dimensions.
+
+---
+
+## 9. Dashboard and Analytics Testing
+- **Status:** **PASS** (verified real MongoDB aggregations for total spend, MoM delta, daily/monthly series, `provider`/`service`/`team`/`project`/`environment` breakdowns, allow-listed `groupBy` validation, sorting, pagination, and date filters in `analyticsBudgetsAlerts.test.js` and `sampleCsvSuite.test.js`).
+
+---
+
+## 10. Budget and Alert Testing
+- **Status:** **PASS** (verified budget create/edit/enable-disable/delete, monthly utilization %, threshold alerts `[50, 80, 100]`, MTD forecast overrun alerts, trailing statistical anomaly alerts, `dedupeKey` duplicate prevention, acknowledge/resolve state transitions, and post-import/post-delete re-evaluation in `analyticsBudgetsAlerts.test.js`).
+
+---
+
+## 11. Security Audit
 - **Status:** **PASS**
-  - Confirmed `server/.env` is ignored by `.gitignore` and `git ls-files server/.env .env` is empty.
-  - Removed fallback default `JWT_SECRET` from `server/src/config/env.js` and hardened placeholder checks in `server/src/config/db.js`.
-  - Verified zero `parseFloat`, `$where`, `eval(`, or `dangerouslySetInnerHTML` usage across `server/src/` and `client/src/`.
-  - Confirmed `helmet()`, `100kb` body limit, `originCheck`, `authRateLimiter`, `importRateLimiter`, `.strict()` Zod schemas, allow-listed aggregations, Pino secret redaction, and safe error responses.
+  - Confirmed `server/.env` is ignored by `.gitignore` and `git ls-files "*.env"` is empty.
+  - Confirmed zero real credentials in Git history (`git log --all -S "mongodb+srv://"` returned only template placeholder and URI scheme validator).
+  - Verified zero `parseFloat`, `$where`, `eval(`, or `dangerouslySetInnerHTML` usage in source files.
+  - Verified `bcryptjs`, HTTP-only `cl_token` cookies (`SameSite=Lax`, `Secure` in prod), required `JWT_SECRET` (no hardcoded fallback), `requireRole`, `workspaceId` scoping, strict `.strict()` Zod schemas, Multer `.csv` 10 MB upload cap, `100kb` JSON limit, `originCheck`, rate limiters, Pino secret redaction, and safe error handler.
 
 ---
 
-## 8. Test Results
-- `npm --prefix server test`: **PASS** — `12` test files passed, `42` tests passed (exit code `0`).
-- `npm --prefix client test`: **PASS** — `3` test files passed, `7` tests passed (exit code `0`).
-
----
-
-## 9. Lint Results
+## 12. Lint Results
 - `npm run lint` (`eslint src tests` + `eslint src`): **PASS** — exit code `0`, zero warnings/errors.
 
 ---
 
-## 10. Production Build Results
-- `npm run build` (`vite build`): **PASS** — exit code `0` (`dist/index.html`, `dist/assets/index-DO6SR_VP.css`, `dist/assets/index-DvspwuiB.js`).
+## 13. Production Build
+- `npm run build` (`vite build`): **PASS** — exit code `0` (`client/dist/` generated).
 - `npm run sample:csv`: **PASS** — exit code `0` (7 synthetic CSV files generated in `sample-data/`).
 
 ---
 
-## 11. Git History
-- `4f1a75d` `docs: add demo seed script, test coverage, and full project documentation`
-- `c81c730` `feat: build complete React frontend and UI test suite`
-- `e729a1b` `feat: implement cost analytics, dashboard, budgets, forecasting, and alerts`
-- `68149c2` `feat: implement streaming CSV import pipeline and synthetic sample datasets`
-- `c62b18c` `feat: implement pure FinOps domain modules and unit tests`
-- `a422098` `feat: implement database models, indexes, auth, RBAC, and workspace isolation`
-- `5cd2642` `feat: add backend core config, security middleware, and health check`
-- `c6221b0` `chore: initialize CloudLedger repository and toolchain`
-*(Plus the final security-hardening and verification report commit created at the end of verification.)*
+## 14. Git Status and Commits
+- **Status:** **PASS** (working tree clean after final commit; no remote configured, nothing pushed).
+- Commits on `main`:
+  - `c6221b0` `chore: initialize CloudLedger repository and toolchain`
+  - `5cd2642` `feat: add backend core config, security middleware, and health check`
+  - `a422098` `feat: implement database models, indexes, auth, RBAC, and workspace isolation`
+  - `c62b18c` `feat: implement pure FinOps domain modules and unit tests`
+  - `68149c2` `feat: implement streaming CSV import pipeline and synthetic sample datasets`
+  - `e729a1b` `feat: implement cost analytics, dashboard, budgets, forecasting, and alerts`
+  - `c81c730` `feat: build complete React frontend and UI test suite`
+  - `4f1a75d` `docs: add demo seed script, test coverage, and full project documentation`
+  - `d456b41` `chore: harden env/db validation and add final verification report`
+  - *(Plus final commit adding `sampleCsvSuite.test.js`, `docs/DEMO_GUIDE.md`, and updated `README.md`/`FINAL_VERIFICATION.md`.)*
 
 ---
 
-## 12. Documentation Status
+## 15. Documentation Status
 - `README.md`: **PASS**
 - `docs/API.md`: **PASS**
 - `docs/ARCHITECTURE.md`: **PASS**
 - `docs/DECISIONS.md`: **PASS**
+- `docs/DEMO_GUIDE.md`: **PASS**
 - `docs/FINAL_VERIFICATION.md`: **PASS**
-- `docs/AI_USAGE.md`: **BLOCKED** (truthful template completed; requires author's 3–5 personal Code0 VS Code activities before submission).
+- `docs/AI_USAGE.md`: **BLOCKED** (truthful template completed; awaiting your 3–5 personal Code0 VS Code activities)
 
 ---
 
-## 13. Deployment Readiness
-- **Status:** **PASS** (configuration ready; public deployment intentionally not performed)
-  - `.github/workflows/ci.yml` runs dependency install, server/client lint, server/client tests, and client build.
-  - Production Express (`NODE_ENV=production`) disables dev `cors`, enforces `COOKIE_SECURE` and real `MONGODB_URI`/`JWT_SECRET`, and serves `client/dist` on same origin when present.
-  - Deployment requires setting production environment variables on your host and allow-listing your host in MongoDB Atlas Network Access.
+## 16. Deployment Readiness
+- **Status:** **PASS** (configuration & CI workflow ready; not publicly deployed)
+  - `.github/workflows/ci.yml` runs install, lint, server/client tests, and client production build.
+  - Both single-origin Node serving and split frontend/backend reverse-proxy deployment are documented in `README.md`.
 
 ---
 
-## 14. Remaining Manual Requirements
-1. Edit `server/.env` with your real **MongoDB Atlas** `MONGODB_URI` and a strong random `JWT_SECRET`.
-2. Run `npm run seed` and `npm run dev` to verify against live MongoDB Atlas and inspect the UI visually in your browser at `http://localhost:5173`.
-3. Complete 3–5 personal **Code0** activities in VS Code and record them truthfully in `docs/AI_USAGE.md` (and optionally add screenshots to `README.md`).
-4. Push the repository to your GitHub account.
-
----
-
-## 15. Demonstration Instructions (7-Step Walkthrough)
-1. **Login:** Start with `npm run seed` then `npm run dev`, open `http://localhost:5173`, sign in with `admin@cloudledger.demo` / `DemoPassword123!`.
-2. **Dashboard Overview:** Inspect total spend, MoM comparison, forecast estimate banner, daily trend & provider charts, and active budget bars.
-3. **CSV Upload:** Go to **Import CSV**, upload `sample-data/aws-cur-style.csv` or `sample-data/generic-cloud-billing.csv`, verify suggested mapping, commit, then re-upload the same file to show `0` inserted / duplicate skipping (and test `sample-data/invalid-dates-and-costs.csv` for rejection details).
-4. **Cost Analytics:** Open **Cost Analytics** and switch `Group By` (`service`, `provider`, `team`, `project`, `environment`) and filters; inspect credit rows (`negative-credits.csv`) in **Cost Records**.
-5. **Budget Creation:** Open **Budgets -> Create Budget**, add a monthly budget scoped to a service/team, verify live utilization.
-6. **Alert Generation:** Open **Alerts**, run **Run Evaluation Now** if needed, acknowledge and resolve an alert.
-7. **Workspace & Members:** Inspect **Workspace Settings** (immutable `USD` currency) and **Team & Members** (add/update/remove user, then log in as `viewer@cloudledger.demo` to demonstrate read-only RBAC).
+## 17. Remaining Manual Tasks
+1. Create your MongoDB Atlas M0 cluster, database user, and Network Access rule, then update `server/.env` with your real `MONGODB_URI` and a strong `JWT_SECRET`.
+2. Run `npm run seed` and `npm run dev`, then perform the 7-step browser walkthrough in `docs/DEMO_GUIDE.md` at `http://localhost:5173`.
+3. Complete 3–5 personal Code0 VS Code activities and log them in `docs/AI_USAGE.md` (and optionally add UI screenshots to `README.md`).
+4. Add your GitHub remote and push `main` when ready.

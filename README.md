@@ -146,6 +146,7 @@ _Add application screenshots from your local demonstration here (Dashboard, CSV 
 
 ## 12. Deployment Instructions
 
+### Option A: Single-Origin Node Hosting (Recommended for Same-Site Cookies)
 1. Build the frontend bundle:
    ```bash
    npm run build
@@ -162,6 +163,11 @@ _Add application screenshots from your local demonstration here (Dashboard, CSV 
    npm start
    ```
    When `NODE_ENV=production` and `client/dist` exists, Express serves both `/api/*` and the built React SPA from the same origin, ensuring `SameSite=Lax` HTTP-only cookies work seamlessly.
+
+### Option B: Split Frontend + Backend Hosting
+- **Frontend (Vercel / Netlify / Cloudflare Pages):** Build `client/` (`npm --prefix client run build`, publish `client/dist`). Configure a rewrite/reverse-proxy forwarding `/api/*` requests to your backend URL so API cookies remain first-party (`SameSite=Lax`), since `client/src/api/http.js` targets `baseURL: '/api'`.
+- **Backend (Render / Railway / Fly.io):** Deploy `server/` with `npm --prefix server start`, set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (your frontend HTTPS origin), and `COOKIE_SECURE=true`.
+- **Database (MongoDB Atlas):** Allow-list your backend host egress IPs (or VPC peering) under Atlas **Network Access**.
 
 ## 13. Future Improvements
 
