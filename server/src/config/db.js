@@ -7,7 +7,12 @@ export async function connectDb(uri = env.MONGODB_URI) {
     throw new Error('MONGODB_URI is not configured. Add it to server/.env before starting.');
   }
 
-  if (uri.includes('<username>') || uri.includes('<password>') || uri.includes('<cluster>')) {
+  if (
+    uri.includes('<username>') ||
+    uri.includes('<password>') ||
+    uri.includes('<db_password>') ||
+    uri.includes('<cluster>')
+  ) {
     throw new Error(
       'MONGODB_URI still contains template placeholders. Replace them in server/.env with your MongoDB Atlas URI.'
     );
