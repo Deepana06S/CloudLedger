@@ -2,9 +2,9 @@
 
 ## 1. Overall Project Status
 - **Application Codebase, Automated Tests, Lint & Build:** **PASS**
-- **In-Memory Database & HTTP End-to-End Verification:** **PASS** (verified against `mongodb-memory-server` 7.0.14)
-- **Live MongoDB Atlas Persistence & Seeding:** **BLOCKED** (`server/.env` exists with template placeholders until you configure your Atlas `MONGODB_URI` and `JWT_SECRET`)
-- **Interactive Chrome Visual Walkthrough:** **BLOCKED** (`chrome_devtools` MCP browser tools were unavailable in this environment; full-stack HTTP proxy E2E verification passed on `http://localhost:5173` -> `http://localhost:5000`)
+- **Live MongoDB Atlas Connection, Indexes & Seeding (`cloudledger`):** **PASS**
+- **Live Full-Stack Runtime (`npm run dev` on `:5173` & `:5000` backed by Atlas):** **PASS**
+- **Interactive Chrome Visual Walkthrough:** **BLOCKED** (`chrome_devtools` MCP browser tools were unavailable in this environment; all live HTTP/Vite-proxy E2E checks against Atlas passed, and the dev servers remain running for manual browser inspection at `http://localhost:5173`).
 
 ---
 
@@ -18,15 +18,23 @@
 ---
 
 ## 3. Database Connection Status
-- **MongoDB Connection Implementation (`server/src/config/db.js`, `server/src/config/env.js`):** **PASS** (validates `mongodb://` / `mongodb+srv://`, rejects template placeholders cleanly, builds model indexes, handles startup failures without exposing credentials).
-- **Local `server/.env` Configuration Check:** **PASS** (`MONGODB_URI` targets `cluster0.soc83jd.mongodb.net/cloudledger` without placeholders; `JWT_SECRET` is 96 characters; file is ignored by `.gitignore`).
-- **MongoDB Atlas Live Connectivity:** **BLOCKED / FAIL (Network/Atlas TLS Alert 80)** — DNS SRV resolution and TCP port `27017` connect succeeded (`159.41.170.134:27017`), but all three `cluster0.soc83jd.mongodb.net` shard hosts aborted the TLS handshake with `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` (`SSL alert number 80`). Current public IPv4 egress observed: `103.130.89.21`. Requires verifying `0.0.0.0/0` or `103.130.89.21/32` in Atlas Network Access, confirming the cluster is not paused, or switching off a firewall/ISP blocking port `27017` TLS.
+- **MongoDB Atlas Live Connectivity (`cluster0.soc83jd.mongodb.net/cloudledger`):** **PASS**
+  - DNS SRV resolution, TCP port `27017`, TLS verification, authentication, and `{ ping: 1 }` all succeeded (`dbName: "cloudledger"`).
+  - Verified all indexes across all 6 collections on Atlas:
+    - `User`: `_id_`, `email_1`
+    - `Workspace`: `_id_`
+    - `ImportJob`: `_id_`, `workspaceId_1_startedAt_-1`
+    - `CostRecord`: `_id_`, `workspaceId_1_dedupeHash_1`, `workspaceId_1_usageDate_1`, `workspaceId_1_service_1_usageDate_1`, `workspaceId_1_team_1_usageDate_1`, `workspaceId_1_importId_1`
+    - `Budget`: `_id_`, `workspaceId_1_enabled_1`
+    - `Alert`: `_id_`, `workspaceId_1_dedupeKey_1`, `workspaceId_1_status_1_createdAt_-1`
+- **Local `server/.env` Check:** **PASS** (configured locally, ignored by `.gitignore`, zero secrets committed).
 
 ---
 
 ## 4. Seed Verification
-- **Seed Script (`server/src/scripts/seed.js`) in `mongodb-memory-server`:** **PASS** (`tests/integration/seed.test.js` verified creation of `Acme FinOps (Synthetic Demo)` workspace, `admin@cloudledger.demo` / `analyst@cloudledger.demo` / `viewer@cloudledger.demo` with password `DemoPassword123!`, 3 budgets, synthetic multi-month billing records + credits + spike, threshold/forecast/anomaly alerts, and repeat-run idempotency).
-- **Persistent Atlas `npm run seed`:** **BLOCKED** (requires real `MONGODB_URI` in `server/.env`).
+- **Persistent Atlas `npm run seed`:** **PASS** (exit code `0`)
+  - Created `Acme FinOps (Synthetic Demo)` workspace (`6b1e5d7dd2f8eb75a730d989`), 3 role accounts (`admin@cloudledger.demo`, `analyst@cloudledger.demo`, `viewer@cloudledger.demo`), 55 synthetic cost records, 3 monthly budgets, and threshold/forecast/anomaly alerts (`anomaliesDetected: 1`).
+- **Idempotency (`tests/integration/seed.test.js` in `mongodb-memory-server`):** **PASS**
 
 ---
 
@@ -39,46 +47,41 @@
 
 ## 6. Frontend Tests
 - **Status:** **PASS** (`npm --prefix client test` — `3` test files, `7` tests passed, exit code `0`, Vitest + React Testing Library)
-  - `useApi.test.jsx` (2): loading, error, refetch, `AbortController` abort on unmount.
-  - `AuthFlows.test.jsx` (3): protected route redirect, login validation/submit, registration validation/submit.
-  - `ImportAndBudget.test.jsx` (2): CSV preview workflow, budget form validation & minor-unit conversion.
+  - `useApi.test.jsx` (2), `AuthFlows.test.jsx` (3), `ImportAndBudget.test.jsx` (2).
 
 ---
 
-## 7. Live Browser Testing
-- **Interactive Chrome DevTools UI Walkthrough (desktop/tablet/mobile layout & visual inspection):** **BLOCKED** (`chrome_devtools` MCP browser tools were not available in this environment).
-- **Live Full-Stack Runtime via Vite Dev Proxy (`http://localhost:5173` -> `http://localhost:5000` backed by seeded `mongodb-memory-server`):** **PASS** (verified Vite HTML at `/`, `/api/health`, admin login cookie, `/api/dashboard`, `/api/costs/analytics`, `/api/costs`, CSV preview/commit/re-import, budget create/patch/delete, alert acknowledge/resolve, and viewer `403` RBAC).
+## 7. Live Browser & Atlas End-to-End Testing
+- **Interactive Chrome DevTools Visual Walkthrough (desktop/tablet/mobile rendering):** **BLOCKED** (`chrome_devtools` MCP browser tools were unavailable in this environment).
+- **Live Full-Stack Runtime (`npm run dev` at `http://localhost:5173` -> `http://localhost:5000` connected to MongoDB Atlas):** **PASS**
+  - Verified direct backend `/api/health` (`200`, `database: "connected"`), Vite `/` HTML (`200`), and Vite proxy `/api/health` (`200`).
+  - Verified seeded `admin@cloudledger.demo` login (`cl_token` cookie), `/api/dashboard` (`demoTotalSpendMinor: 585770`), `/api/costs/analytics?groupBy=service`, `/api/budgets` (`3`), `/api/alerts` (`16`), and `/api/workspace/members` (`3`).
+  - Verified seeded `viewer@cloudledger.demo` RBAC (`403` on `/api/workspace/members` and `POST /api/budgets`).
+  - Verified isolated QA workspace registration on Atlas, `404` cross-tenant alert isolation, CSV preview + commit (`multi-team-projects.csv`, `12` inserted), idempotent re-import (`0` inserted, `12` duplicates skipped), budget creation & alert generation (`5` alerts), alert acknowledge + resolve, admin import deletion (`12` records removed), and cleanup of temporary QA workspace.
 
 ---
 
 ## 8. CSV Import Testing
-- **Status:** **PASS** (`imports.test.js` + `sampleCsvSuite.test.js` verified all 7 datasets in `sample-data/`):
-  - `generic-cloud-billing.csv`: 5 inserted, tags preserved, 0 inserted / 5 skipped on re-import.
-  - `aws-cur-style.csv`: AWS CUR header auto-suggestion (`lineItem/*`, `resourceTags/user:*`), 4 inserted.
-  - `missing-values.csv`: 1 inserted, 3 rejected (`Missing date`, `Missing service`, `Missing cost`).
-  - `duplicate-rows.csv`: 3 inserted (legitimately repeated rows survive via `occurrenceIndex`), 0 inserted / 3 skipped on re-import.
-  - `invalid-dates-and-costs.csv`: 1 inserted, 3 rejected (`Invalid date`, `European decimal comma`).
-  - `negative-credits.csv`: 3 inserted (`-3550` and `-1425` minor units; exact total `13025`).
-  - `multi-team-projects.csv`: 12 inserted across `2026-11` and `2026-12`; aggregated across all 5 dimensions.
+- **Status:** **PASS** (`imports.test.js` + `sampleCsvSuite.test.js` + live Atlas verification on `multi-team-projects.csv`).
 
 ---
 
 ## 9. Dashboard and Analytics Testing
-- **Status:** **PASS** (verified real MongoDB aggregations for total spend, MoM delta, daily/monthly series, `provider`/`service`/`team`/`project`/`environment` breakdowns, allow-listed `groupBy` validation, sorting, pagination, and date filters in `analyticsBudgetsAlerts.test.js` and `sampleCsvSuite.test.js`).
+- **Status:** **PASS** (verified against both `mongodb-memory-server` and live MongoDB Atlas).
 
 ---
 
 ## 10. Budget and Alert Testing
-- **Status:** **PASS** (verified budget create/edit/enable-disable/delete, monthly utilization %, threshold alerts `[50, 80, 100]`, MTD forecast overrun alerts, trailing statistical anomaly alerts, `dedupeKey` duplicate prevention, acknowledge/resolve state transitions, and post-import/post-delete re-evaluation in `analyticsBudgetsAlerts.test.js`).
+- **Status:** **PASS** (verified against both `mongodb-memory-server` and live MongoDB Atlas).
 
 ---
 
 ## 11. Security Audit
 - **Status:** **PASS**
   - Confirmed `server/.env` is ignored by `.gitignore` and `git ls-files "*.env"` is empty.
-  - Confirmed zero real credentials in Git history (`git log --all -S "mongodb+srv://"` returned only template placeholder and URI scheme validator).
+  - Confirmed zero credentials in Git history (`git log --all -S "mongodb+srv://"`).
   - Verified zero `parseFloat`, `$where`, `eval(`, or `dangerouslySetInnerHTML` usage in source files.
-  - Verified `bcryptjs`, HTTP-only `cl_token` cookies (`SameSite=Lax`, `Secure` in prod), required `JWT_SECRET` (no hardcoded fallback), `requireRole`, `workspaceId` scoping, strict `.strict()` Zod schemas, Multer `.csv` 10 MB upload cap, `100kb` JSON limit, `originCheck`, rate limiters, Pino secret redaction, and safe error handler.
+  - Verified TLS enabled for MongoDB Atlas, `bcryptjs`, HTTP-only `cl_token` cookies (`SameSite=Lax`, `Secure` in prod), required `JWT_SECRET`, `requireRole`, `workspaceId` scoping, strict Zod schemas, Multer `.csv` upload limits, rate limiters, Pino secret redaction, and safe error handler.
 
 ---
 
@@ -105,30 +108,25 @@
   - `c81c730` `feat: build complete React frontend and UI test suite`
   - `4f1a75d` `docs: add demo seed script, test coverage, and full project documentation`
   - `d456b41` `chore: harden env/db validation and add final verification report`
-  - *(Plus final commit adding `sampleCsvSuite.test.js`, `docs/DEMO_GUIDE.md`, and updated `README.md`/`FINAL_VERIFICATION.md`.)*
+  - `fec5bba` `test: verify all 7 sample CSVs and add assessment DEMO_GUIDE.md`
+  - `822234d` `fix: detect <db_password> placeholder in MONGODB_URI`
+  - `ed1ebec` `docs: record Atlas TLS diagnostic in FINAL_VERIFICATION.md`
+  - *(Plus final commit recording live MongoDB Atlas verification in `docs/FINAL_VERIFICATION.md`.)*
 
 ---
 
 ## 15. Documentation Status
-- `README.md`: **PASS**
-- `docs/API.md`: **PASS**
-- `docs/ARCHITECTURE.md`: **PASS**
-- `docs/DECISIONS.md`: **PASS**
-- `docs/DEMO_GUIDE.md`: **PASS**
-- `docs/FINAL_VERIFICATION.md`: **PASS**
+- `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEMO_GUIDE.md`, `docs/FINAL_VERIFICATION.md`: **PASS**
 - `docs/AI_USAGE.md`: **BLOCKED** (truthful template completed; awaiting your 3–5 personal Code0 VS Code activities)
 
 ---
 
 ## 16. Deployment Readiness
-- **Status:** **PASS** (configuration & CI workflow ready; not publicly deployed)
-  - `.github/workflows/ci.yml` runs install, lint, server/client tests, and client production build.
-  - Both single-origin Node serving and split frontend/backend reverse-proxy deployment are documented in `README.md`.
+- **Status:** **PASS** (CI workflow and production configuration ready; not publicly deployed).
 
 ---
 
 ## 17. Remaining Manual Tasks
-1. Verify in MongoDB Atlas **Network Access** that **`0.0.0.0/0`** (or **`103.130.89.21/32`**) is **Active**, confirm `Cluster0` is **Active** (not paused), and ensure your current network allows outbound TLS on port `27017` (try a mobile hotspot if on a restricted campus/corporate firewall).
-2. Once Atlas connects, run `npm run seed` and `npm run dev`, then perform the 7-step browser walkthrough in `docs/DEMO_GUIDE.md` at `http://localhost:5173`.
-3. Complete 3–5 personal Code0 VS Code activities and log them in `docs/AI_USAGE.md` (and optionally add UI screenshots to `README.md`).
-4. Add your GitHub remote and push `main` when ready.
+1. Open `http://localhost:5173` in Chrome (`npm run dev` is running against MongoDB Atlas) and visually verify the UI walkthrough in `docs/DEMO_GUIDE.md` (desktop/mobile layout, Recharts charts, zero console errors).
+2. Complete 3–5 personal Code0 VS Code activities and log them in `docs/AI_USAGE.md` (and optionally add UI screenshots to `README.md`).
+3. Add your GitHub remote and push `main` when ready.
