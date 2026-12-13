@@ -45,17 +45,18 @@ CloudLedger is a full-stack **MERN FinOps** platform enabling organizations to i
 ---
 
 ## F. Screenshot Inventory (`docs/screenshots/`)
-1. `01-login.png` — Login screen (no credentials shown)
-2. `02-dashboard.png` — Cloud Cost Overview KPIs, forecast banner, and Recharts charts
-3. `03-csv-import.png` — AWS CUR CSV preview and auto-suggested column mapping
-4. `04-cost-records.png` — Normalized Cost Records ledger with negative credit entry
-5. `05-analytics.png` — Cost Analytics daily/monthly charts and `team` grouping
-6. `06-budgets.png` — Monthly Budgets utilization cards and thresholds
-7. `07-alerts.png` — Alerts & Anomaly Feed with severity/status badges
-8. `08-workspace-settings.png` — Workspace Settings showing locked `USD` currency
-9. `09-team-members.png` — Team & Members RBAC table
+1. `01-login.png` — Desktop login screen (no credentials shown)
+2. `02-dashboard.png` — Desktop Cloud Cost Overview KPIs, forecast banner, and Recharts charts
+3. `03-csv-import.png` — Desktop AWS CUR CSV preview and auto-suggested column mapping
+4. `04-cost-records.png` — Desktop normalized Cost Records ledger with negative credit entry
+5. `05-analytics.png` — Desktop Cost Analytics daily/monthly charts and `team` grouping
+6. `06-budgets.png` — Desktop Monthly Budgets utilization cards and thresholds
+7. `07-alerts.png` — Desktop Alerts & Anomaly Feed with severity/status badges
+8. `08-workspace-settings.png` — Desktop Workspace Settings showing locked `USD` currency
+9. `09-team-members.png` — Desktop Team & Members RBAC table
 10. `10-mobile-dashboard.png` — Mobile (`390x844`) responsive Dashboard
 11. `11-mobile-navigation.png` — Mobile (`390x844`) navigation drawer
+12. `12-tablet-dashboard.png` — Tablet (`768x1024`) responsive Dashboard
 
 ---
 
@@ -144,7 +145,7 @@ Documented truthfully in [docs/AI_USAGE.md](AI_USAGE.md): 5 genuine CodeZero-ass
 | 19 | Documentation | `README.md` + 10 files in `docs/` | PASS | Synchronized with actual implementation |
 | 20 | Code0 usage | 5 genuine CodeZero QA activities in `docs/AI_USAGE.md` | PASS | Backed by commit `4fc749f` and `QA_REPORT.md` |
 | 21 | README | Overview, Mermaid diagram, setup, screenshots, security | PASS | Complete and verified |
-| 22 | Screenshots | 11 real PNGs in `docs/screenshots/` | PASS | Captured from live app and inspected |
+| 22 | Screenshots | 12 real PNGs in `docs/screenshots/` | PASS | Desktop, tablet, and mobile views captured and inspected |
 | 23 | Public GitHub repository | `https://github.com/Deepana06S/CloudLedger` | PASS | Committed & pushed to `origin main` |
 | 24 | Setup instructions | Quick Start in `README.md` + `server/.env.example` | PASS | Verified with `npm run seed` and `npm run dev` |
 | 25 | Demo instructions | 7-step walkthrough in `docs/DEMO_GUIDE.md` | PASS | Ready for live interview demonstration |

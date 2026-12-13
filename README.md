@@ -184,25 +184,46 @@ Key resource prefixes (see [docs/API.md](docs/API.md) for full schemas):
 
 ## 11. Screenshots & Live Demo
 
-All screenshots below were captured directly from the running CloudLedger application using synthetic demonstration data (`admin@cloudledger.demo`). Follow [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) for the full 7-step walkthrough.
+All 12 screenshots below were captured directly from the running CloudLedger application using synthetic demonstration data (`admin@cloudledger.demo`). Follow [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) for the full 7-step walkthrough.
 
-### Login & Dashboard
+### Desktop Views (`1440×900`)
+
+**Login Screen**
 ![CloudLedger Login](docs/screenshots/01-login.png)
+
+**Cloud Cost Overview Dashboard**
 ![CloudLedger Dashboard](docs/screenshots/02-dashboard.png)
 
-### CSV Import & Cost Ledger
+**CSV Import Preview & Auto-Mapping (AWS CUR)**
 ![CSV Import Preview and Mapping](docs/screenshots/03-csv-import.png)
+
+**Cost Records Ledger (Credits & Pagination)**
 ![Cost Records Ledger](docs/screenshots/04-cost-records.png)
 
-### Analytics, Budgets & Alerts
+**Cost Analytics & Multi-Dimensional Grouping**
 ![Cost Analytics](docs/screenshots/05-analytics.png)
+
+**Monthly Budgets & Utilization Tracking**
 ![Monthly Budgets](docs/screenshots/06-budgets.png)
+
+**Alerts & Anomaly Feed**
 ![Alerts and Anomaly Feed](docs/screenshots/07-alerts.png)
 
-### Workspace, Team RBAC & Mobile Responsive Views
+**Workspace Settings (Locked Currency & Tag Governance)**
 ![Workspace Settings](docs/screenshots/08-workspace-settings.png)
+
+**Team & Members Role Management (RBAC)**
 ![Team and Members](docs/screenshots/09-team-members.png)
+
+### Tablet & Mobile Responsive Views
+
+**Tablet Dashboard (`768×1024`)**
+![Tablet Dashboard](docs/screenshots/12-tablet-dashboard.png)
+
+**Mobile Dashboard (`390×844`)**
 ![Mobile Dashboard](docs/screenshots/10-mobile-dashboard.png)
+
+**Mobile Navigation Drawer (`390×844`)**
 ![Mobile Navigation Drawer](docs/screenshots/11-mobile-navigation.png)
 
 ## 12. Security Considerations & Known Limitations
