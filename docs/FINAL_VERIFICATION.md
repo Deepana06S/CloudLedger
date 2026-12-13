@@ -19,7 +19,8 @@
 
 ## 3. Database Connection Status
 - **MongoDB Connection Implementation (`server/src/config/db.js`, `server/src/config/env.js`):** **PASS** (validates `mongodb://` / `mongodb+srv://`, rejects template placeholders cleanly, builds model indexes, handles startup failures without exposing credentials).
-- **MongoDB Atlas Live Connectivity:** **BLOCKED** (`server/.env` currently holds template placeholders `<username>:<password>@<cluster>` and `replace-with-...`).
+- **Local `server/.env` Configuration Check:** **PASS** (`MONGODB_URI` targets `cluster0.soc83jd.mongodb.net/cloudledger` without placeholders; `JWT_SECRET` is 96 characters; file is ignored by `.gitignore`).
+- **MongoDB Atlas Live Connectivity:** **BLOCKED / FAIL (Network/Atlas TLS Alert 80)** — DNS SRV resolution and TCP port `27017` connect succeeded (`159.41.170.134:27017`), but all three `cluster0.soc83jd.mongodb.net` shard hosts aborted the TLS handshake with `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` (`SSL alert number 80`). Current public IPv4 egress observed: `103.130.89.21`. Requires verifying `0.0.0.0/0` or `103.130.89.21/32` in Atlas Network Access, confirming the cluster is not paused, or switching off a firewall/ISP blocking port `27017` TLS.
 
 ---
 
@@ -127,7 +128,7 @@
 ---
 
 ## 17. Remaining Manual Tasks
-1. Create your MongoDB Atlas M0 cluster, database user, and Network Access rule, then update `server/.env` with your real `MONGODB_URI` and a strong `JWT_SECRET`.
-2. Run `npm run seed` and `npm run dev`, then perform the 7-step browser walkthrough in `docs/DEMO_GUIDE.md` at `http://localhost:5173`.
+1. Verify in MongoDB Atlas **Network Access** that **`0.0.0.0/0`** (or **`103.130.89.21/32`**) is **Active**, confirm `Cluster0` is **Active** (not paused), and ensure your current network allows outbound TLS on port `27017` (try a mobile hotspot if on a restricted campus/corporate firewall).
+2. Once Atlas connects, run `npm run seed` and `npm run dev`, then perform the 7-step browser walkthrough in `docs/DEMO_GUIDE.md` at `http://localhost:5173`.
 3. Complete 3–5 personal Code0 VS Code activities and log them in `docs/AI_USAGE.md` (and optionally add UI screenshots to `README.md`).
 4. Add your GitHub remote and push `main` when ready.
