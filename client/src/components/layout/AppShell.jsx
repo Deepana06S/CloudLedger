@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { alertsApi } from '../../api/endpoints.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -23,11 +23,17 @@ export function AppShell() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { data: alertSummary } = useApi(
+  const { data: alertSummary, refetch: refetchAlerts } = useApi(
     (signal) => alertsApi.list({ status: 'open', limit: 1 }, signal),
     [user?.id],
     { enabled: Boolean(user) }
   );
+
+  useEffect(() => {
+    const onAlertsChanged = () => refetchAlerts();
+    window.addEventListener('cloudledger:alerts-changed', onAlertsChanged);
+    return () => window.removeEventListener('cloudledger:alerts-changed', onAlertsChanged);
+  }, [refetchAlerts]);
 
   const openAlertsCount = alertSummary?.openCount || 0;
 

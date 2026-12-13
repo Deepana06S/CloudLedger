@@ -35,6 +35,7 @@ export default function AlertsPage() {
         tone: 'success',
         message: `Evaluated budgets and anomalies for ${res.evaluatedMonths.join(', ')}.`
       });
+      window.dispatchEvent(new Event('cloudledger:alerts-changed'));
       refetch();
     } catch (err) {
       setFeedback({ tone: 'error', message: getErrorMessage(err, 'Failed to evaluate alerts') });
@@ -52,6 +53,7 @@ export default function AlertsPage() {
       } else {
         await alertsApi.resolve(id);
       }
+      window.dispatchEvent(new Event('cloudledger:alerts-changed'));
       refetch();
     } catch (err) {
       setFeedback({ tone: 'error', message: getErrorMessage(err, `Failed to ${action} alert`) });

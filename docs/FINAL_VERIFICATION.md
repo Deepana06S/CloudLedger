@@ -5,7 +5,7 @@
 - **BUG-01 Fix & Regression Verification:** **PASS**
 - **Live MongoDB Atlas Connection, Indexes & Seeding (`cloudledger`):** **PASS**
 - **Live Full-Stack Runtime (`npm run dev` on `:5173` & `:5000` backed by Atlas):** **PASS**
-- **Interactive Chrome Visual Walkthrough & Screenshots:** **BLOCKED** (`chrome_devtools` MCP browser tools were unavailable in this environment; all live HTTP/Vite-proxy E2E checks against Atlas passed, and the dev servers remain running for manual inspection at `http://localhost:5173`).
+- **Interactive Chrome Browser E2E & Screenshots:** **PASS** (verified via headless Chrome CDP across desktop `1440x900`, tablet `768x1024`, and mobile `390x844` against seeded `mongodb-memory-server` runtime with `0` console errors, `0` uncaught exceptions, `0` HTTP network errors, and `11` real PNG screenshots saved under `docs/screenshots/`).
 
 ---
 
@@ -44,8 +44,10 @@
 ---
 
 ## 7. Live Browser & Atlas End-to-End Testing
-- **Interactive Chrome DevTools Visual Walkthrough & Screenshots:** **BLOCKED** (`chrome_devtools` MCP browser tools unavailable).
-- **Live Full-Stack Runtime (`npm run dev` at `http://localhost:5173` -> `http://localhost:5000` connected to MongoDB Atlas, re-run after BUG-01 fix):** **PASS** (`ATLAS_LIVE_E2E_PASSED`).
+- **Interactive Headless Chrome Browser E2E (Desktop `1440x900`, Tablet `768x1024`, Mobile `390x844`, backed by seeded `mongodb-memory-server`):** **PASS**
+  - Verified login validation/errors, session persistence across reload, Dashboard KPIs/charts/filters, CSV preview/commit/idempotent re-import/delete, Cost Records pagination/search, Analytics `groupBy`, Budget create/edit/disable/enable/delete, Alert acknowledge/resolve, Workspace & Member pages, Viewer RBAC hiding, zero horizontal overflow on tablet/mobile, `0` console errors, `0` exceptions, and `0` network errors.
+  - Captured and visually inspected `11` real PNG screenshots (`docs/screenshots/01-login.png` through `11-mobile-navigation.png`).
+- **Live Full-Stack Runtime (`npm run dev` at `http://localhost:5173` -> `http://localhost:5000` connected to MongoDB Atlas):** **PASS** (`ATLAS_LIVE_E2E_PASSED`).
 
 ---
 
@@ -90,8 +92,8 @@
 ---
 
 ## 15. Documentation Status
-- `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEMO_GUIDE.md`, `docs/AI_USAGE.md`, `docs/QA_REPORT.md`, `docs/FINAL_VERIFICATION.md`: **PASS**
-- `docs/screenshots/`: **BLOCKED** (awaiting manual browser screenshots from the running app).
+- `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEMO_GUIDE.md`, `docs/AI_USAGE.md`, `docs/QA_REPORT.md`, `docs/DEPENDENCY_SECURITY_REVIEW.md`, `docs/SECURITY_REVIEW.md`, `docs/FINAL_VERIFICATION.md`, `docs/FINAL_SUBMISSION_REPORT.md`: **PASS**
+- `docs/screenshots/`: **PASS** (`11` verified PNG screenshots committed).
 
 ---
 
@@ -101,5 +103,5 @@
 ---
 
 ## 17. Remaining Manual Tasks
-1. Open `http://localhost:5173` in Chrome (`npm run dev` is running against MongoDB Atlas), verify desktop/mobile rendering and zero console errors across the 7-step demo in `docs/DEMO_GUIDE.md`, and save real screenshots into `docs/screenshots/`.
-2. Review `docs/QA_REPORT.zip` (optional — remove if you no longer need the pre-fix archive) and push `main` to `https://github.com/Deepana06S/CloudLedger.git` when ready.
+1. When running `npm run dev` locally against MongoDB Atlas from a new Wi-Fi/hotspot IP, ensure that IP (or `0.0.0.0/0` temporarily) is active in Atlas **Network Access**.
+2. Review `docs/QA_REPORT.zip` (preserved untouched per non-destructive rules).

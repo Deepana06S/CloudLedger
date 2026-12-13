@@ -1,5 +1,7 @@
 # CloudLedger – Cloud Cost and Budget Tracking Platform
 
+**Repository:** https://github.com/Deepana06S/CloudLedger
+
 CloudLedger is a full-stack **MERN FinOps** platform for ingesting cloud billing CSVs, analyzing multi-cloud expenditure, enforcing monthly budgets, forecasting run-rate spend, detecting daily anomalies, and managing organization workspaces with role-based access control.
 
 ---
@@ -182,18 +184,26 @@ Key resource prefixes (see [docs/API.md](docs/API.md) for full schemas):
 
 ## 11. Screenshots & Live Demo
 
-> **Status: Awaiting Manual Screenshot Capture.** Automated browser tooling was unavailable in the headless verification environment, so real UI screenshots have not yet been committed to `docs/screenshots/`.
+All screenshots below were captured directly from the running CloudLedger application using synthetic demonstration data (`admin@cloudledger.demo`). Follow [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) for the full 7-step walkthrough.
 
-To capture and attach real screenshots locally while `npm run dev` is running (`http://localhost:5173`):
-1. Sign in as `admin@cloudledger.demo` / `DemoPassword123!` and save screenshots under `docs/screenshots/` for:
-   - `docs/screenshots/01-login.png`
-   - `docs/screenshots/02-dashboard.png`
-   - `docs/screenshots/03-csv-import.png`
-   - `docs/screenshots/04-analytics.png`
-   - `docs/screenshots/05-cost-records.png`
-   - `docs/screenshots/06-budgets.png`
-   - `docs/screenshots/07-alerts.png`
-2. Follow the full 7-step demonstration script in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+### Login & Dashboard
+![CloudLedger Login](docs/screenshots/01-login.png)
+![CloudLedger Dashboard](docs/screenshots/02-dashboard.png)
+
+### CSV Import & Cost Ledger
+![CSV Import Preview and Mapping](docs/screenshots/03-csv-import.png)
+![Cost Records Ledger](docs/screenshots/04-cost-records.png)
+
+### Analytics, Budgets & Alerts
+![Cost Analytics](docs/screenshots/05-analytics.png)
+![Monthly Budgets](docs/screenshots/06-budgets.png)
+![Alerts and Anomaly Feed](docs/screenshots/07-alerts.png)
+
+### Workspace, Team RBAC & Mobile Responsive Views
+![Workspace Settings](docs/screenshots/08-workspace-settings.png)
+![Team and Members](docs/screenshots/09-team-members.png)
+![Mobile Dashboard](docs/screenshots/10-mobile-dashboard.png)
+![Mobile Navigation Drawer](docs/screenshots/11-mobile-navigation.png)
 
 ## 12. Security Considerations & Known Limitations
 
@@ -203,7 +213,7 @@ To capture and attach real screenshots locally while `npm run dev` is running (`
   - `requiredTagKeys` is stored as workspace tag-governance metadata and is not currently enforced as a hard rejection rule during CSV import.
   - Email uniqueness is global across `User` accounts (`{ email: 1 }` unique), and currency validation checks 3-letter uppercase ISO format (`^[A-Z]{3}$`).
   - No refresh-token revocation store is implemented beyond 1-day JWT expiry and DB user deletion checks.
-  - See [docs/QA_REPORT.md](docs/QA_REPORT.md) for production dependency audit notes and remaining P1/P2 recommendations.
+  - See [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) and [docs/DEPENDENCY_SECURITY_REVIEW.md](docs/DEPENDENCY_SECURITY_REVIEW.md) for the full security audit and production dependency advisory review, and [docs/QA_REPORT.md](docs/QA_REPORT.md) for remaining P1/P2 recommendations.
 
 ## 13. Code0 Development & QA Experience
 

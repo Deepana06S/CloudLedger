@@ -72,6 +72,7 @@ export default function CsvImportPage() {
 
       const res = await importsApi.commit(formData);
       setResult(res.importJob);
+      window.dispatchEvent(new Event('cloudledger:alerts-changed'));
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to import CSV file'));
     } finally {

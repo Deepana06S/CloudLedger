@@ -26,6 +26,7 @@ export default function BudgetsPage() {
     setFeedback(null);
     try {
       await budgetsApi.update(budget.id, { enabled: !budget.enabled });
+      window.dispatchEvent(new Event('cloudledger:alerts-changed'));
       refetch();
     } catch (err) {
       setFeedback({ tone: 'error', message: getErrorMessage(err, 'Failed to update budget') });
@@ -41,6 +42,7 @@ export default function BudgetsPage() {
       await budgetsApi.remove(targetDelete.id);
       setFeedback({ tone: 'success', message: `Budget "${targetDelete.name}" deleted.` });
       setTargetDelete(null);
+      window.dispatchEvent(new Event('cloudledger:alerts-changed'));
       refetch();
     } catch (err) {
       setFeedback({ tone: 'error', message: getErrorMessage(err, 'Failed to delete budget') });

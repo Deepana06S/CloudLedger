@@ -53,6 +53,7 @@ export function SpendTrendChart({ data = [], xKey = 'date', currency = 'USD', he
             stroke="#2563eb"
             fill="#dbeafe"
             strokeWidth={2}
+            isAnimationActive={false}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -87,7 +88,7 @@ export function BreakdownBarChart({ data = [], currency = 'USD', height = 260 })
               'Spend'
             ]}
           />
-          <Bar dataKey="majorValue" fill="#1d4ed8" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="majorValue" fill="#1d4ed8" radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
