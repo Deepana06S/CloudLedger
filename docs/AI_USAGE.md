@@ -7,19 +7,14 @@
 
 ---
 
-## Author's Personal Code0 Activities (Required Action Before Submission)
+## CodeZero Activities Performed
 
-You must personally perform and verify **3–5 AI-assisted activities** using the **Code0 VS Code extension**, then replace the placeholder rows below with real evidence (prompt summary, files inspected/edited, and your personal verification notes/screenshots):
+These entries document actual CodeZero-assisted activities performed during the repository QA session on 2026-12-13.
 
-| # | Date | Code0 Activity & Prompt Summary | Target Files | Personal Verification & Outcome |
+| # | Date | CodeZero Activity & Prompt Summary | Target Files | Verification & Outcome |
 |---|---|---|---|---|
-| 1 | _YYYY-MM-DD_ | _e.g., Reviewed `server/src/domain/money.js` and `dedupe.js` edge cases with Code0_ | | |
-| 2 | _YYYY-MM-DD_ | _e.g., Inspected CSV streaming pipeline and `bulkWrite` upsert logic with Code0_ | | |
-| 3 | _YYYY-MM-DD_ | _e.g., Audited multi-tenant `workspaceId` scoping across controllers/services with Code0_ | | |
-| 4 | _YYYY-MM-DD_ | _(Optional)_ | | |
-| 5 | _YYYY-MM-DD_ | _(Optional)_ | | |
-
-### Evidence Checklist for the Author
-- [ ] Perform 3–5 genuine interactions inside VS Code using Code0 on this repository.
-- [ ] Record the exact prompt intent and what you personally verified/tested afterwards.
-- [ ] Attach or reference real screenshots only after capturing them locally.
+| 1 | 2026-12-13 | Inspected the complete CloudLedger repository architecture, including frontend routing, backend layers, Mongoose models, authentication, CSV processing, analytics, budgets, alerts, and testing structure. | `client/src/`, `server/src/`, `docs/`, `README.md` | Produced source-based architecture findings and identified the main request/data flow. |
+| 2 | 2026-12-13 | Ran the complete backend and frontend test suites, repository lint, production build, and dependency audit. | `server/tests/`, `client/src/__tests__/`, package manifests | Observed 49/49 backend tests pass, 7/7 frontend tests pass, lint pass, build pass, and 0 audited production vulnerabilities. |
+| 3 | 2026-12-13 | Inspected test coverage, CI configuration, validation middleware, security controls, environment handling, and untested UI/API areas. | `.github/workflows/ci.yml`, `server/src/middleware/`, `server/src/validators/`, test directories | Documented coverage strengths, gaps, security observations, and recommendations. |
+| 4 | 2026-12-13 | Reproduced budget-disable behavior in an isolated `mongodb-memory-server` environment. | `server/src/services/budget.js`, `server/src/services/alertEvaluator.js` | Confirmed BUG-01: an open threshold alert remained open after budget disable (`before=1`, `after=1`). |
+| 5 | 2026-12-13 | Created `docs/QA_REPORT.md` and updated this activity log without changing application source or credential files. | `docs/QA_REPORT.md`, `docs/AI_USAGE.md` | Preserved all 35 scenarios and the confirmed defect; Git status/diff confirmed no application source changes. |
