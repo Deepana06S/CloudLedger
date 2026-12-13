@@ -6,7 +6,11 @@ import { Alert } from '../models/Alert.js';
 import { Budget } from '../models/Budget.js';
 import { CostRecord } from '../models/CostRecord.js';
 import { AppError } from '../utils/AppError.js';
-import { evaluateSingleBudgetForMonth, getMonthlyDailyTotals } from './alertEvaluator.js';
+import {
+  evaluateSingleBudgetForMonth,
+  getMonthlyDailyTotals,
+  resolveAlertsForDisabledBudget
+} from './alertEvaluator.js';
 
 function assertValidObjectId(id) {
   if (!mongoose.isValidObjectId(id)) {
@@ -103,7 +107,7 @@ export async function createBudget(workspaceId, userId, payload) {
   return enrichBudget(workspaceId, budget.toObject());
 }
 
-export async function updateBudget(workspaceId, budgetId, payload) {
+export async function updateBudget(workspaceId, budgetId, payload, actorUserId = null) {
   assertValidObjectId(budgetId);
 
   const budget = await Budget.findOne({ _id: budgetId, workspaceId });
@@ -124,6 +128,8 @@ export async function updateBudget(workspaceId, budgetId, payload) {
     for (const monthKey of months) {
       await evaluateSingleBudgetForMonth(workspaceId, budget, monthKey, asOf);
     }
+  } else {
+    await resolveAlertsForDisabledBudget(workspaceId, budget._id, actorUserId);
   }
 
   return enrichBudget(workspaceId, budget.toObject());

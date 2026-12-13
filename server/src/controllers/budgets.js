@@ -23,7 +23,7 @@ export const postBudget = asyncHandler(async (req, res) => {
 });
 
 export const patchBudget = asyncHandler(async (req, res) => {
-  const budget = await updateBudget(req.user.workspaceId, req.params.id, req.body);
+  const budget = await updateBudget(req.user.workspaceId, req.params.id, req.body, req.user.id);
   res.status(200).json({ budget });
 });
 

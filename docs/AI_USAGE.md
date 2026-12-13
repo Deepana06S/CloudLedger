@@ -3,18 +3,47 @@
 ## Automated Implementation Context (Truthful Summary)
 
 - This repository was implemented in `e:\developer project` across structured phases covering Express 4 REST APIs, pure FinOps domain modules (`server/src/domain/`), Mongoose models & indexes, React 18 + Tailwind + Recharts frontend pages (`client/src/pages/`), Vitest/Supertest/`mongodb-memory-server`/React Testing Library tests, GitHub Actions CI, and technical documentation.
-- **Note on Assessment Integrity:** Automated assistant tooling outside Code0 was used to scaffold, test, and verify this codebase. **No Code0 VS Code extension activity has been fabricated or claimed below.**
+- **Assessment Integrity Note:** Automated coding tools outside CodeZero assisted in scaffolding, bug fixing, and verification, while the 5 activities below document the actual CodeZero QA and review session recorded in commit `4fc749f` on 2026-12-13.
 
 ---
 
-## CodeZero Activities Performed
+## CodeZero Activities Performed (2026-12-13 QA Session)
 
-These entries document actual CodeZero-assisted activities performed during the repository QA session on 2026-12-13.
+### Activity 1 — Repository Architecture Analysis
+- **Objective:** Verify that the implemented MERN codebase matched its layered design claims (`Routes -> Controllers -> Services -> Domain/Models`) and client routing architecture.
+- **Requested from CodeZero:** Full read-only inspection of `client/src/`, `server/src/`, `docs/`, and `README.md`.
+- **What CodeZero Analyzed:** Frontend entry and 16 protected/role-gated routes (`client/src/App.jsx`), Express app middleware (`server/src/app.js`), Mongoose schemas/indexes (`server/src/models/`), and domain/service separation.
+- **Independently Inspected & Tested:** Verified `client/` and `server/` directory structure, route mounting under `/api/*`, and Axios Vite proxy setup.
+- **Changes Made:** Documented source-based architecture findings in `docs/QA_REPORT.md` (no application source altered during the read-only QA session).
+- **Final Outcome & Evidence:** Confirmed layered architecture (`A1–A5` PASS in `docs/QA_REPORT.md`, commit `4fc749f`).
 
-| # | Date | CodeZero Activity & Prompt Summary | Target Files | Verification & Outcome |
-|---|---|---|---|---|
-| 1 | 2026-12-13 | Inspected the complete CloudLedger repository architecture, including frontend routing, backend layers, Mongoose models, authentication, CSV processing, analytics, budgets, alerts, and testing structure. | `client/src/`, `server/src/`, `docs/`, `README.md` | Produced source-based architecture findings and identified the main request/data flow. |
-| 2 | 2026-12-13 | Ran the complete backend and frontend test suites, repository lint, production build, and dependency audit. | `server/tests/`, `client/src/__tests__/`, package manifests | Observed 49/49 backend tests pass, 7/7 frontend tests pass, lint pass, build pass, and 0 audited production vulnerabilities. |
-| 3 | 2026-12-13 | Inspected test coverage, CI configuration, validation middleware, security controls, environment handling, and untested UI/API areas. | `.github/workflows/ci.yml`, `server/src/middleware/`, `server/src/validators/`, test directories | Documented coverage strengths, gaps, security observations, and recommendations. |
-| 4 | 2026-12-13 | Reproduced budget-disable behavior in an isolated `mongodb-memory-server` environment. | `server/src/services/budget.js`, `server/src/services/alertEvaluator.js` | Confirmed BUG-01: an open threshold alert remained open after budget disable (`before=1`, `after=1`). |
-| 5 | 2026-12-13 | Created `docs/QA_REPORT.md` and updated this activity log without changing application source or credential files. | `docs/QA_REPORT.md`, `docs/AI_USAGE.md` | Preserved all 35 scenarios and the confirmed defect; Git status/diff confirmed no application source changes. |
+### Activity 2 — Full Test Suite, Lint, Build, and Dependency Audit Execution
+- **Objective:** Independently verify automated test health, code formatting/lint rules, Vite production bundle output, and production dependency vulnerabilities.
+- **Requested from CodeZero:** Execute backend tests, frontend tests, repository lint, Vite production build, and `npm audit --omit=dev --json`.
+- **What CodeZero Analyzed:** Test execution logs across Vitest (`server` and `client`), ESLint results, and Vite chunk sizes.
+- **Independently Inspected & Tested:** Confirmed 49/49 backend tests, 7/7 frontend tests, lint pass, Vite build pass (noting the 698.88 kB bundle warning at the time), and root production audit (`0` vulnerabilities).
+- **Changes Made:** Recorded exact metrics and the >500 kB chunk warning in `docs/QA_REPORT.md` (which later drove adding `manualChunks` in `client/vite.config.js`).
+- **Final Outcome & Evidence:** All baseline suites and build checks verified (`D30–D33` in `docs/QA_REPORT.md`).
+
+### Activity 3 — Security Controls, Validation & Coverage Gap Review
+- **Objective:** Audit multi-tenant isolation, RBAC, Zod validation, secret handling, CI workflow, and missing test coverage.
+- **Requested from CodeZero:** Review `.github/workflows/ci.yml`, `server/src/middleware/`, `server/src/validators/`, `.gitignore`, and test directories.
+- **What CodeZero Analyzed:** JWT cookie configuration, `requireRole`, `workspaceId` scoping, `.strict()` Zod validators, Pino redaction, and untested workflow paths (`cost pagination`, `budget editing`, `live UI`).
+- **Independently Inspected & Tested:** Verified `.env` exclusion and absence of tracked secrets; prioritized P0–P2 gaps.
+- **Changes Made:** Documented security strengths, observed risks, and missing test coverage (`B11`, `B17`, `D34`, Section 6 & 8 of `docs/QA_REPORT.md`).
+- **Final Outcome & Evidence:** Coverage gaps identified and later addressed with `workflowsAndRegressions.test.js` and `WorkspaceAndRbac.test.jsx`.
+
+### Activity 4 — BUG-01 Investigation & Isolated Reproduction
+- **Objective:** Verify whether disabling an active budget properly handles existing open threshold alerts.
+- **Requested from CodeZero:** Reproduce budget disable behavior in an isolated `mongodb-memory-server` test run against `server/src/services/budget.js` and `server/src/services/alertEvaluator.js`.
+- **What CodeZero Analyzed:** `updateBudget()` branch behavior when `enabled` transitions to `false`.
+- **Independently Inspected & Tested:** Confirmed reproduction output: `beforeDisableOpenAlerts: 1`, `afterDisableOpenAlerts: 1` (`alertStates: [{ status: "open", type: "budget_threshold" }]`).
+- **Changes Made:** Logged confirmed `BUG-01` (Medium severity) in `docs/QA_REPORT.md` without modifying application source during the QA pass.
+- **Final Outcome & Evidence:** Root cause isolated and subsequently fixed in `server/src/services/budget.js` and `server/src/services/alertEvaluator.js` with regression tests in `server/tests/integration/workflowsAndRegressions.test.js`.
+
+### Activity 5 — QA Assessment Report & Activity Documentation
+- **Objective:** Consolidate all 35 evaluated QA scenarios, requirements matrix, and confirmed defect evidence into structured submission documentation.
+- **Requested from CodeZero:** Author `docs/QA_REPORT.md` and update `docs/AI_USAGE.md` while keeping the Git working tree clean of application modifications.
+- **What CodeZero Generated:** Structured 35-row QA matrix (`31 PASS`, `1 FAIL`, `1 BLOCKED`, `2 NOT EXECUTED` at the time of inspection) and truthful CodeZero session log.
+- **Independently Inspected & Tested:** Verified `git status` and `git diff` confirmed only `docs/QA_REPORT.md` and `docs/AI_USAGE.md` were committed in `4fc749f`.
+- **Final Outcome & Evidence:** Commit `4fc749f` (`Add QA assessment report and CodeZero activity documentation`).

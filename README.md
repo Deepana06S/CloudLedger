@@ -19,25 +19,65 @@ CloudLedger centralizes billing ingestion and spend governance in isolated organ
 ## 3. Key Features
 
 - **Multi-Tenant Workspaces & RBAC:** `admin`, `analyst`, and `viewer` roles with HTTP-only JWT (`cl_token`) sessions.
-- **CSV Preview & Streaming Commit:** Auto-detects delimiters, suggests generic & AWS CUR mappings, normalizes UTC midnight dates and minor-unit costs, logs up to 100 rejected row samples, and supports admin-only import deletion with budget re-evaluation.
-- **Cost Analytics & Ledger:** Filterable, sortable cost records plus daily/monthly Recharts trends and breakdowns by provider, service, team, project, and environment.
-- **Budgets, Forecasting & Anomaly Alerts:** Monthly budgets across 6 scope dimensions, configurable thresholds (default `50%, 80%, 100%`), linear run-rate forecasts, z-score daily spike detection, and alert acknowledge/resolve workflows.
+- **CSV Preview & Streaming Commit:** Auto-detects delimiters, suggests generic & AWS CUR mappings, normalizes UTC midnight dates and minor-unit costs, logs up to 100 rejected row samples, rejects unsafe prototype headers, and supports admin-only import deletion with budget re-evaluation.
+- **Cost Analytics & Ledger:** Filterable, sortable, paginated cost records plus daily/monthly Recharts trends and breakdowns by provider, service, team, project, and environment.
+- **Budgets, Forecasting & Anomaly Alerts:** Monthly budgets across 6 scope dimensions, configurable thresholds (default `50%, 80%, 100%`), linear run-rate forecasts, z-score daily spike detection, alert acknowledge/resolve workflows, and automatic resolution of active budget alerts when a budget is disabled.
 
 ## 4. Technology Stack
 
-- **Frontend:** React 18, Vite, JavaScript/JSX, React Router, Axios, Recharts, Tailwind CSS, Vitest, React Testing Library
+- **Frontend:** React 18, Vite, JavaScript/JSX, React Router v6, Axios, Recharts, Tailwind CSS, Vitest, React Testing Library
 - **Backend:** Node.js 20+, Express 4 (ES Modules), Mongoose, Zod, bcryptjs, jsonwebtoken, cookie-parser, Helmet, express-rate-limit, Multer, csv-parse, Pino, Vitest, Supertest, mongodb-memory-server
 - **Database:** MongoDB 6+ / MongoDB Atlas
 
 ## 5. Architecture Overview
 
+```mermaid
+flowchart LR
+  UI["React 18 + Vite SPA<br/>(Recharts, Tailwind, useApi)"] -->|"/api/* (Cookie cl_token)"| API["Express 4 API<br/>(Helmet, OriginCheck, RateLimit, Zod)"]
+  API --> Routes["Routes & Controllers<br/>(asyncHandler, requireRole)"]
+  Routes --> Services["Services<br/>(workspaceId Tenant Isolation)"]
+  Services --> Domain["Pure FinOps Domain<br/>(money, dedupe, forecast, anomaly)"]
+  Services --> Models["Mongoose Models & Indexes"]
+  Models --> DB[("MongoDB Atlas / MongoDB 6+")]
+```
+
+### Project Folder Structure
+
 ```text
-Routes -> Controllers (asyncHandler) -> Services (workspaceId scoped) -> Domain (pure JS) & Models (Mongoose)
+developer project/
+├── package.json              # Root scripts + concurrently
+├── README.md
+├── .github/workflows/ci.yml
+├── docs/                     # Architecture, API, Decisions, AI Usage, QA & Demo docs
+├── sample-data/              # 7 synthetic billing CSV datasets
+├── server/
+│   ├── .env.example
+│   ├── src/
+│   │   ├── config/           # env.js, db.js, logger.js
+│   │   ├── models/           # User, Workspace, ImportJob, CostRecord, Budget, Alert
+│   │   ├── routes/           # REST endpoints
+│   │   ├── controllers/      # Thin asyncHandler adapters
+│   │   ├── services/         # Tenant-scoped business operations
+│   │   ├── domain/           # Pure JS calculations (no DB/network)
+│   │   ├── middleware/       # auth, requireRole, validate, originCheck, rateLimit, upload, errors
+│   │   ├── validators/       # Strict Zod schemas
+│   │   └── scripts/          # seed.js, generateSampleCsv.js
+│   └── tests/                # unit/ and integration/ Vitest suites
+└── client/
+    ├── vite.config.js        # Proxy + vendor chunk splitting
+    └── src/
+        ├── api/              # Axios client & endpoints
+        ├── hooks/            # useApi (AbortController, loading, error, refetch)
+        ├── context/          # AuthContext
+        ├── components/       # layout, ui, charts, budgets, imports
+        ├── pages/            # 16 React Router pages
+        └── __tests__/        # Vitest + React Testing Library specs
 ```
 
 - Detailed architecture, schema, and index rationale: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Complete REST API documentation: [docs/API.md](docs/API.md)
 - Design & assumption log: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Step-by-step live walkthrough script: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
 
 ## 6. Prerequisites
 
@@ -77,7 +117,7 @@ Edit `server/.env`:
 1. Create a free M0 cluster in MongoDB Atlas.
 2. Under **Database Access**, create a database user with read/write permissions.
 3. Under **Network Access**, allow your current IP address.
-4. Copy the SRV connection string into `server/.env` as `MONGODB_URI`.
+4. Copy the SRV connection string into `server/.env` as `MONGODB_URI`, including `/cloudledger` before query parameters.
 
 ### 7.4 Generate Sample CSV Files & Seed Demo Data
 
@@ -93,7 +133,7 @@ Seed a synthetic demo workspace, users, budgets, cost records, and alerts into M
 npm run seed
 ```
 
-Demo login credentials (synthetic demonstration data):
+Demo login credentials (**synthetic demonstration data only**):
 - **Admin:** `admin@cloudledger.demo` / `DemoPassword123!`
 - **Analyst:** `analyst@cloudledger.demo` / `DemoPassword123!`
 - **Viewer:** `viewer@cloudledger.demo` / `DemoPassword123!`
@@ -112,7 +152,7 @@ npm run dev
 ## 8. Running Tests, Lint, and Production Build
 
 ```bash
-npm test      # Runs server unit/integration tests + client RTL tests
+npm test      # Runs 53 server unit/integration tests + 10 client RTL tests
 npm run lint  # Runs ESLint across server and client
 npm run build # Builds client production bundle into client/dist
 ```
@@ -140,11 +180,36 @@ Key resource prefixes (see [docs/API.md](docs/API.md) for full schemas):
 - `/api/budgets` — monthly budget CRUD & threshold evaluation
 - `/api/alerts` — alert filtering, acknowledge, resolve, manual evaluation
 
-## 11. Screenshots
+## 11. Screenshots & Live Demo
 
-_Add application screenshots from your local demonstration here (Dashboard, CSV Import Mapping, Budgets & Alerts)._
+> **Status: Awaiting Manual Screenshot Capture.** Automated browser tooling was unavailable in the headless verification environment, so real UI screenshots have not yet been committed to `docs/screenshots/`.
 
-## 12. Deployment Instructions
+To capture and attach real screenshots locally while `npm run dev` is running (`http://localhost:5173`):
+1. Sign in as `admin@cloudledger.demo` / `DemoPassword123!` and save screenshots under `docs/screenshots/` for:
+   - `docs/screenshots/01-login.png`
+   - `docs/screenshots/02-dashboard.png`
+   - `docs/screenshots/03-csv-import.png`
+   - `docs/screenshots/04-analytics.png`
+   - `docs/screenshots/05-cost-records.png`
+   - `docs/screenshots/06-budgets.png`
+   - `docs/screenshots/07-alerts.png`
+2. Follow the full 7-step demonstration script in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+
+## 12. Security Considerations & Known Limitations
+
+- **Security Controls:** HS256 JWT stored in HTTP-only `cl_token` cookies (`SameSite=Lax`, `Secure` in production), bcrypt password hashing, fresh DB user lookup per request, RBAC (`admin`/`analyst`/`viewer`), server-side `workspaceId` scoping, strict `.strict()` Zod schemas, allow-listed aggregation/sort dimensions, CSV prototype-header blocking (`__proto__`/`constructor`/`prototype`), 100 KB JSON body limit, 10 MB `.csv` upload cap, Helmet headers, Origin verification, rate limiting, and Pino secret redaction.
+- **Known Limitations:**
+  - Large CSV batch `bulkWrite` calls execute in 1,000-row batches without wrapping the entire multi-batch import in a distributed MongoDB transaction (mitigated by idempotent `dedupeHash` upserts and admin import rollback).
+  - `requiredTagKeys` is stored as workspace tag-governance metadata and is not currently enforced as a hard rejection rule during CSV import.
+  - Email uniqueness is global across `User` accounts (`{ email: 1 }` unique), and currency validation checks 3-letter uppercase ISO format (`^[A-Z]{3}$`).
+  - No refresh-token revocation store is implemented beyond 1-day JWT expiry and DB user deletion checks.
+  - See [docs/QA_REPORT.md](docs/QA_REPORT.md) for production dependency audit notes and remaining P1/P2 recommendations.
+
+## 13. Code0 Development & QA Experience
+
+Genuine CodeZero-assisted QA, repository architecture review, test execution, and BUG-01 reproduction activities performed on 2026-12-13 are documented in [docs/AI_USAGE.md](docs/AI_USAGE.md) and [docs/QA_REPORT.md](docs/QA_REPORT.md).
+
+## 14. Deployment Instructions
 
 ### Option A: Single-Origin Node Hosting (Recommended for Same-Site Cookies)
 1. Build the frontend bundle:
@@ -168,10 +233,3 @@ _Add application screenshots from your local demonstration here (Dashboard, CSV 
 - **Frontend (Vercel / Netlify / Cloudflare Pages):** Build `client/` (`npm --prefix client run build`, publish `client/dist`). Configure a rewrite/reverse-proxy forwarding `/api/*` requests to your backend URL so API cookies remain first-party (`SameSite=Lax`), since `client/src/api/http.js` targets `baseURL: '/api'`.
 - **Backend (Render / Railway / Fly.io):** Deploy `server/` with `npm --prefix server start`, set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (your frontend HTTPS origin), and `COOKIE_SECURE=true`.
 - **Database (MongoDB Atlas):** Allow-list your backend host egress IPs (or VPC peering) under Atlas **Network Access**.
-
-## 13. Future Improvements
-
-- Direct cloud billing API connectors (AWS S3 CUR sync, Azure Cost Exports, GCP BigQuery Billing Export).
-- Background worker queue for multi-hundred-megabyte CSV imports.
-- Configurable Slack/webhook alert delivery channels.
-- Per-service anomaly detection and tag compliance audit reports.

@@ -8,7 +8,7 @@ import { Budget } from '../models/Budget.js';
 import { CostRecord } from '../models/CostRecord.js';
 
 async function upsertAlertFromDescriptor(workspaceId, descriptor) {
-  await Alert.updateOne(
+  const result = await Alert.updateOne(
     { workspaceId, dedupeKey: descriptor.dedupeKey },
     {
       $setOnInsert: {
@@ -26,6 +26,49 @@ async function upsertAlertFromDescriptor(workspaceId, descriptor) {
       }
     },
     { upsert: true }
+  );
+
+  // Restore alerts that were only auto-resolved because their budget was disabled,
+  // while leaving manually resolved alerts closed.
+  if (result.matchedCount === 1) {
+    await Alert.updateOne(
+      {
+        workspaceId,
+        dedupeKey: descriptor.dedupeKey,
+        status: 'resolved',
+        'details.autoResolvedReason': 'budget_disabled'
+      },
+      {
+        $set: {
+          status: 'open',
+          resolvedAt: null,
+          title: descriptor.title,
+          message: descriptor.message
+        },
+        $unset: { 'details.autoResolvedReason': '' }
+      }
+    );
+  }
+}
+
+export async function resolveAlertsForDisabledBudget(workspaceId, budgetId, actorUserId = null) {
+  const setFields = {
+    status: 'resolved',
+    resolvedAt: new Date(),
+    'details.autoResolvedReason': 'budget_disabled'
+  };
+  if (actorUserId) {
+    setFields.updatedBy = actorUserId;
+  }
+
+  return Alert.updateMany(
+    {
+      workspaceId,
+      budgetId,
+      type: { $in: ['budget_threshold', 'budget_forecast'] },
+      status: { $in: ['open', 'acknowledged'] }
+    },
+    { $set: setFields }
   );
 }
 

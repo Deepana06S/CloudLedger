@@ -20,6 +20,17 @@ import {
 
 const BATCH_SIZE = 1000;
 const MAX_REJECTED_SAMPLES = 100;
+const FORBIDDEN_HEADER_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeHeaderColumns(cols) {
+  return cols.map((c) => {
+    const cleaned = String(c).trim();
+    if (FORBIDDEN_HEADER_KEYS.has(cleaned.toLowerCase())) {
+      throw new Error(`Unsafe CSV header name "${cleaned}" is not permitted`);
+    }
+    return cleaned;
+  });
+}
 
 export function detectDelimiter(buffer) {
   const sample = buffer.subarray(0, 4096).toString('utf8').replace(/^\uFEFF/, '');
@@ -87,8 +98,9 @@ export async function previewCsvFile(file) {
       relax_column_count: true,
       to_line: 21,
       columns: (cols) => {
-        headers = cols.map((c) => String(c).trim()).filter(Boolean);
-        return cols.map((c) => String(c).trim());
+        const cleaned = sanitizeHeaderColumns(cols);
+        headers = cleaned.filter(Boolean);
+        return cleaned;
       }
     })
   );
@@ -181,7 +193,7 @@ export async function commitCsvImport({
       skip_empty_lines: true,
       relax_column_count: true,
       columns: (cols) => {
-        const cleaned = cols.map((c) => String(c).trim());
+        const cleaned = sanitizeHeaderColumns(cols);
         validateMapping(mapping, cleaned);
         headerValidated = true;
         return cleaned;

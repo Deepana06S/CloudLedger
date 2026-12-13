@@ -160,6 +160,7 @@ All authenticated endpoints require a valid `cl_token` HTTP-only cookie. Errors 
 - **Auth / Role:** `admin`, `analyst`
 - **Body:** Partial `{ name, scope, limitMinor, thresholds, enabled }`
 - **Response (`200`):** `{ "budget": {...} }`
+- **Side Effects:** When `enabled` is `true`, immediately re-evaluates budget thresholds and forecast. When `enabled` is `false`, idempotently resolves any `open` or `acknowledged` `budget_threshold` / `budget_forecast` alerts linked to the budget (`details.autoResolvedReason: "budget_disabled"`), preserving historical alert records.
 
 ### `DELETE /api/budgets/:id`
 - **Auth / Role:** `admin`, `analyst`
