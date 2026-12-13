@@ -1,0 +1,5 @@
+lineItem/UsageStartDate,lineItem/ProductCode,lineItem/UnblendedCost,lineItem/UsageAccountId,product/region,lineItem/ResourceId,lineItem/LineItemDescription,lineItem/UsageAmount,pricing/unit,resourceTags/user:team,resourceTags/user:project,resourceTags/user:environment,resourceTags/user:owner
+2026-12-01T00:00:00Z,AmazonEC2,210.75,111122223333,us-east-1,i-0abc123def,m6i.large Linux On-Demand,72,Hrs,platform,checkout,prod,alice
+2026-12-02T00:00:00Z,AmazonS3,42.10,111122223333,us-east-1,arn:aws:s3:::ledger-logs,Standard storage GB-Month,1800,GB-Mo,platform,observability,prod,alice
+2026-12-03T00:00:00Z,AWSLambda,18.45,111122223333,us-west-2,fn:invoice-worker,Lambda GB-Seconds,95000,Seconds,backend,billing-engine,staging,bob
+2026-12-04T00:00:00Z,AmazonRDS,135.00,111122223333,us-east-1,db:orders-primary,db.r6g.large Single-AZ,24,Hrs,data,orders-db,prod,carol

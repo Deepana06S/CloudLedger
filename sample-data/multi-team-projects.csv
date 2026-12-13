@@ -1,0 +1,13 @@
+Date,Provider,Service,Cost,Team,Project,Environment,Region
+2026-11-18,aws,AmazonEC2,240.00,platform,core-api,prod,us-east-1
+2026-11-22,aws,AmazonRDS,190.00,data,analytics-dw,prod,us-east-1
+2026-11-25,gcp,BigQuery,145.00,data,ml-pipeline,staging,us-central1
+2026-11-28,azure,Azure App Service,95.00,frontend,web-portal,prod,eastus
+2026-12-01,aws,AmazonEC2,260.00,platform,core-api,prod,us-east-1
+2026-12-02,aws,AmazonEKS,175.00,platform,service-mesh,prod,us-east-1
+2026-12-03,gcp,BigQuery,210.00,data,analytics-dw,prod,us-central1
+2026-12-04,azure,Azure Cosmos DB,130.00,backend,orders-api,staging,westeurope
+2026-12-05,aws,AmazonS3,48.50,security,audit-archive,prod,us-east-1
+2026-12-06,gcp,Cloud Run,62.40,frontend,web-portal,dev,us-central1
+2026-12-07,aws,AmazonEC2,255.00,platform,core-api,prod,us-east-1
+2026-12-08,aws,AmazonSageMaker,820.00,data,ml-pipeline,prod,us-west-2

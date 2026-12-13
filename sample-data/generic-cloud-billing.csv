@@ -1,0 +1,6 @@
+Date,Provider,Service,Cost,Team,Project,Environment,Region,Account,Tags
+2026-12-01,aws,AmazonEC2,145.50,platform,core-api,prod,us-east-1,111122223333,cost_center=eng-101;tier=compute
+2026-12-01,aws,AmazonRDS,88.25,data,analytics-dw,prod,us-east-1,111122223333,cost_center=data-202
+2026-12-02,azure,Azure Kubernetes Service,112.00,platform,core-api,staging,eastus,sub-001,cost_center=eng-101
+2026-12-03,gcp,BigQuery,64.80,data,ml-pipeline,prod,us-central1,proj-gcp-1,cost_center=data-202
+2026-12-04,aws,AmazonS3,29.40,backend,media-store,dev,us-west-2,111122223333,cost_center=eng-105

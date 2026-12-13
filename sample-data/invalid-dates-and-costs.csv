@@ -1,0 +1,5 @@
+Date,Provider,Service,Cost,Team,Project,Environment
+2026-12-09,aws,AmazonEC2,75.00,platform,core-api,prod
+2026-02-30,aws,AmazonS3,19.00,platform,core-api,prod
+not-a-date,gcp,Compute Engine,45.00,data,etl,dev
+2026-12-10,azure,Azure SQL,"12,34",data,reporting,prod

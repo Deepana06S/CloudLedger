@@ -12,6 +12,7 @@ import { notFound } from './middleware/notFound.js';
 import { originCheck } from './middleware/originCheck.js';
 import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
+import importRoutes from './routes/imports.js';
 import workspaceRoutes from './routes/workspace.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,7 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/workspace', workspaceRoutes);
+  app.use('/api/imports', importRoutes);
 
   if (env.NODE_ENV === 'production') {
     const clientDistDir = path.resolve(__dirname, '../../client/dist');

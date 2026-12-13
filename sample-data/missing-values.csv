@@ -1,0 +1,5 @@
+Date,Provider,Service,Cost,Team,Project,Environment
+2026-12-05,aws,AmazonEC2,55.00,platform,core-api,prod
+,aws,AmazonS3,12.00,platform,core-api,prod
+2026-12-06,aws,,30.00,platform,core-api,prod
+2026-12-07,gcp,Cloud Run,,backend,webhooks,dev

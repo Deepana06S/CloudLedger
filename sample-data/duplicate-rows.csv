@@ -1,0 +1,4 @@
+Date,Provider,Service,Cost,Team,Project,Environment
+2026-12-08,aws,AWSLambda,15.00,backend,worker,prod
+2026-12-08,aws,AWSLambda,15.00,backend,worker,prod
+2026-12-08,aws,AmazonS3,22.50,data,lake,prod

@@ -1,0 +1,4 @@
+Date,Provider,Service,Cost,Team,Project,Environment,Description
+2026-12-10,aws,AmazonEC2,180.00,platform,core-api,prod,On-demand compute
+2026-12-10,aws,AmazonEC2,-35.50,platform,core-api,prod,Savings Plan credit
+2026-12-11,gcp,Cloud Storage,"(14.25)",data,backups,prod,Promotional credit adjustment
